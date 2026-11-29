@@ -1,0 +1,16 @@
+==========================================
+IP Addressing Diagnostic Report — Sun Nov 29 18:44:10 EAT 2026
+==========================================
+
+[1] IP Addresses Assigned to Interfaces (ip addr):
+lo               UNKNOWN        127.0.0.1/8 10.255.255.254/32 ::1/128 
+eth0             UP             172.27.131.232/20 fe80::215:5dff:fef9:9d37/64 
+
+[2] Default Gateway & Routing Table (ip route):
+default via 172.27.128.1 dev eth0 proto kernel onlink 
+172.27.128.0/20 dev eth0 proto kernel scope link src 172.27.131.232 
+
+[3] External Public IP Check (ifconfig.me):
+102.0.33.30
+==========================================
+Report saved to: ./labs/outputs/week04_day02_ipcheck_20261129_184410.log
