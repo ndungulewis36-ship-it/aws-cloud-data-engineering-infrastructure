@@ -1,4 +1,71 @@
-// Example snippet in your app.js milestone data structure:
+// ==========================================
+// Cloud Engineering Academy - Progress Manager
+// ==========================================
+
+// Initialize course state from browser localStorage or default structure
+let courseState = JSON.parse(localStorage.getItem('cloud_academy_state')) || {
+  // Stores completed status for every milestone/day across the 32 weeks
+  // e.g., "week-1-day-1": true, "week-4-day-5": true
+  completedDays: {} 
+};
+
+// Toggle completion for any specific week and day
+function toggleDayComplete(weekNum, dayNum) {
+  const key = `week-${weekNum}-day-${dayNum}`;
+  courseState.completedDays[key] = !courseState.completedDays[key];
+  
+  // Persist state in browser localStorage
+  localStorage.setItem('cloud_academy_state', JSON.stringify(courseState));
+  
+  // Refresh the UI progress bars and badges
+  renderCourseProgress();
+}
+
+// Automatically calculate progress and update UI elements
+function renderCourseProgress() {
+  const totalMilestones = 256; // Total days across all 32 weeks
+  let completedCount = Object.values(courseState.completedDays).filter(Boolean).length;
+  let percentage = Math.round((completedCount / totalMilestones) * 100);
+
+  // Update DOM elements on your page if they exist
+  const progressBar = document.getElementById('overall-progress-bar');
+  const progressText = document.getElementById('overall-progress-text');
+  const milestonesText = document.getElementById('milestones-completed-text');
+
+  if (progressBar) progressBar.style.width = `${percentage}%`;
+  if (progressText) progressText.innerText = `${percentage}%`;
+  if (milestonesText) milestonesText.innerText = `${completedCount} of ${totalMilestones} milestones completed`;
+
+  console.log(`Course Progress: ${completedCount}/${totalMilestones} (${percentage}%)`);
+}
+// Run on page load
+document.addEventListener('DOMContentLoaded', () => {
+  renderCourseProgress();
+});
+// Example logic snippet for app.js to handle day completion & auto-saving
+let courseState = JSON.parse(localStorage.getItem('cloud_academy_state')) || {
+  completedDays: {} // Format: { "week-4-day-1": true, "week-4-day-2": true, ... }
+};
+
+function toggleDayComplete(weekNum, dayNum) {
+  const key = `week-${weekNum}-day-${dayNum}`;
+  courseState.completedDays[key] = !courseState.completedDays[key];
+  
+  // Save to browser localStorage
+  localStorage.setItem('cloud_academy_state', JSON.stringify(courseState));
+  
+  // Recalculate progress and re-render UI
+  updateProgressUI();
+}
+
+function updateProgressUI() {
+  // Calculates total completed out of 256 milestones
+  let totalCompleted = Object.values(courseState.completedDays).filter(Boolean).length;
+  let percentage = Math.round((totalCompleted / 256) * 100);
+  
+  console.log(`Progress updated: ${totalCompleted}/256 (${percentage}%)`);
+  // DOM updates for progress bars here...
+}// Example snippet in your app.js milestone data structure:
 {
   week: 4,
   days: [
