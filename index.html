@@ -1,6 +1,4 @@
-<button onclick="resetAcademyProgress()" class="text-xs text-red-400 hover:text-red-300 underline mt-2">
-  Reset Progress Cache
-</button><!doctype html>
+<!doctype html>
 <html lang="en" class="h-full">
 <head>
   <meta charset="UTF-8">
@@ -58,8 +56,11 @@
         <nav id="curriculumNav" class="curriculum-nav" aria-label="Course curriculum">
           <div class="loading-state">Loading curriculum…</div>
         </nav>
-        <div class="sidebar-footer">
-          <span class="status-dot"></span><span>LOCAL FILES · SAVED IN THIS BROWSER</span>
+        <div class="sidebar-footer flex-col items-start gap-2">
+          <div class="flex items-center gap-2"><span class="status-dot"></span><span>LOCAL FILES · SAVED IN THIS BROWSER</span></div>
+          <button onclick="resetAcademyProgress()" class="text-xs text-red-400 hover:text-red-300 underline">
+            Reset Progress Cache
+          </button>
         </div>
       </aside>
 
