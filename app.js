@@ -1,4 +1,9 @@
-// ==========================================
+function resetAcademyProgress() {
+  if (confirm("Are you sure you want to reset your course progress cache?")) {
+    localStorage.removeItem("cloud-academy-progress-v1");
+    window.location.reload();
+  }
+}// ==========================================
 // Cloud Engineering Academy - Progress Manager
 // ==========================================
 
@@ -97,7 +102,7 @@ function updateProgressUI() {
   function defaultCompleted() {
     const prefilled = {};
     // Weeks 01-03 completed (7 days + 1 assignment per week = 24 milestones)
-    for (const w of [1, 2, 3]) {
+    for (const w of [1, 2, 3,4]) {
       for (let d = 1; d <= 7; d++) prefilled[`w${w}:day${d}`] = true;
       prefilled[`w${w}:assignment`] = true;
     }
