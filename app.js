@@ -3,86 +3,9 @@ function resetAcademyProgress() {
     localStorage.removeItem("cloud-academy-progress-v1");
     window.location.reload();
   }
-}// ==========================================
-// Cloud Engineering Academy - Progress Manager
-// ==========================================
-
-// Initialize course state from browser localStorage or default structure
-let courseState = JSON.parse(localStorage.getItem('cloud_academy_state')) || {
-  // Stores completed status for every milestone/day across the 32 weeks
-  // e.g., "week-1-day-1": true, "week-4-day-5": true
-  completedDays: {} 
-};
-
-// Toggle completion for any specific week and day
-function toggleDayComplete(weekNum, dayNum) {
-  const key = `week-${weekNum}-day-${dayNum}`;
-  courseState.completedDays[key] = !courseState.completedDays[key];
-  
-  // Persist state in browser localStorage
-  localStorage.setItem('cloud_academy_state', JSON.stringify(courseState));
-  
-  // Refresh the UI progress bars and badges
-  renderCourseProgress();
 }
 
-// Automatically calculate progress and update UI elements
-function renderCourseProgress() {
-  const totalMilestones = 256; // Total days across all 32 weeks
-  let completedCount = Object.values(courseState.completedDays).filter(Boolean).length;
-  let percentage = Math.round((completedCount / totalMilestones) * 100);
-
-  // Update DOM elements on your page if they exist
-  const progressBar = document.getElementById('overall-progress-bar');
-  const progressText = document.getElementById('overall-progress-text');
-  const milestonesText = document.getElementById('milestones-completed-text');
-
-  if (progressBar) progressBar.style.width = `${percentage}%`;
-  if (progressText) progressText.innerText = `${percentage}%`;
-  if (milestonesText) milestonesText.innerText = `${completedCount} of ${totalMilestones} milestones completed`;
-
-  console.log(`Course Progress: ${completedCount}/${totalMilestones} (${percentage}%)`);
-}
-// Run on page load
-document.addEventListener('DOMContentLoaded', () => {
-  renderCourseProgress();
-});
-// Example logic snippet for app.js to handle day completion & auto-saving
-let courseState = JSON.parse(localStorage.getItem('cloud_academy_state')) || {
-  completedDays: {} // Format: { "week-4-day-1": true, "week-4-day-2": true, ... }
-};
-
-function toggleDayComplete(weekNum, dayNum) {
-  const key = `week-${weekNum}-day-${dayNum}`;
-  courseState.completedDays[key] = !courseState.completedDays[key];
-  
-  // Save to browser localStorage
-  localStorage.setItem('cloud_academy_state', JSON.stringify(courseState));
-  
-  // Recalculate progress and re-render UI
-  updateProgressUI();
-}
-
-function updateProgressUI() {
-  // Calculates total completed out of 256 milestones
-  let totalCompleted = Object.values(courseState.completedDays).filter(Boolean).length;
-  let percentage = Math.round((totalCompleted / 256) * 100);
-  
-  console.log(`Progress updated: ${totalCompleted}/256 (${percentage}%)`);
-  // DOM updates for progress bars here...
-}// Example snippet in your app.js milestone data structure:
-{
-  week: 4,
-  days: [
-    { day: 1, title: "Linux Filesystem & Command-Line Navigation", completed: true },
-    { day: 2, title: "TCP/IP, IPv4/IPv6 & Public/Private IPs", completed: true },
-    { day: 3, title: "Subnetting, Subnet Masks & CIDR Notation", completed: true },
-    { day: 4, title: "DNS, DHCP & Domain Name Resolution", completed: true },
-    { day: 5, title: "TCP, UDP, Ports, HTTP/HTTPS & SSH", completed: true },
-    { day: 6, title: "Routing, Switching, Firewalls & VPNs", completed: false },
-    { day: 7, title: "Weekly Revision & Assessment", completed: false }
-  ]
-}(() => {
+(() => {
   "use strict";
 
   const CONFIG_URL = "./curriculum.json";
@@ -101,13 +24,18 @@ function updateProgressUI() {
 
   function defaultCompleted() {
     const prefilled = {};
-    // Weeks 01-03 completed (7 days + 1 assignment per week = 24 milestones)
-    for (const w of [1, 2, 3,4]) {
+    // Weeks 01-03 fully completed (7 days + 1 assignment per week = 24 milestones)
+    for (const w of [1, 2, 3]) {
       for (let d = 1; d <= 7; d++) prefilled[`w${w}:day${d}`] = true;
       prefilled[`w${w}:assignment`] = true;
     }
+    // Week 04 completed through Day 05
+    for (let d = 1; d <= 5; d++) {
+      prefilled[`w4:day${d}`] = true;
+    }
     return prefilled;
   }
+
   function loadProgress() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -119,10 +47,12 @@ function updateProgressUI() {
       return { completed: defaultCompleted() };
     }
   }
+
   function saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
     updateProgressUI();
   }
+
   function keyFor(week, item) { return `w${week}:${item}`; }
   function isDone(week, item) { return Boolean(state.progress.completed[keyFor(week, item)]); }
   function setDone(week, item, checked) {
@@ -131,21 +61,23 @@ function updateProgressUI() {
     else delete state.progress.completed[key];
     saveProgress();
   }
+
   function allMilestones() {
-    // Seven day checkboxes and one weekly assignment per week.
     return state.curriculum.weeks.length * 8;
   }
+
   function weekDoneCount(week) {
     let n = 0;
     for (let d = 1; d <= 7; d++) if (isDone(week.week, `day${d}`)) n++;
     if (isDone(week.week, "assignment")) n++;
     return n;
   }
+
   function updateProgressUI() {
     if (!state.curriculum) return;
     const total = allMilestones();
     const done = Object.values(state.progress.completed).filter(Boolean).length;
-    const pct = total ? Math.round(done / total * 100) : 0;
+    const pct = total ? Math.round((done / total) * 100) : 0;
     $("#overallPercent").textContent = `${pct}%`;
     $("#completedCount").innerHTML = `${done} <span class="stat-muted">/ ${total}</span>`;
     $("#mainProgress").style.width = `${pct}%`;
@@ -156,12 +88,13 @@ function updateProgressUI() {
     $("#currentFocus").textContent = `Week ${String(firstIncomplete.week).padStart(2, "0")}`;
     $("#currentFocusTitle").textContent = firstIncomplete.title;
     const current = currentWeek();
-    const wp = Math.round(weekDoneCount(current) / 8 * 100);
+    const wp = Math.round((weekDoneCount(current) / 8) * 100);
     $("#weekPercent").textContent = `${wp}%`;
     $("#weekProgress").style.width = `${wp}%`;
     renderDayList();
     renderNavigation();
   }
+
   function currentWeek() { return state.curriculum.weeks[state.weekIndex]; }
 
   function renderNavigation() {
@@ -224,6 +157,7 @@ function updateProgressUI() {
     renderWeek();
     $("#sidebar").classList.remove("mobile-open");
   }
+
   function renderWeek() {
     const week = currentWeek();
     $("#moduleEyebrow").textContent = `${week.moduleId.replace("module-", "MODULE ").toUpperCase()} · ${week.moduleTitle}`;
@@ -245,7 +179,18 @@ function updateProgressUI() {
     if (state.activeTab === "labs") return { path: day.lab, label: `DAY ${String(day.day).padStart(2,"0")} · LAB`, title: day.title || `Day ${day.day} lab`, ext: extension(day.lab) };
     return { path: day.assignment || week.weeklyAssignment, label: `WEEK ${String(week.week).padStart(2,"0")} · ASSIGNMENTS`, title: "Assignments & assessments", ext: ".md" };
   }
+
   function extension(path = "") { return path.match(/\.[a-z0-9]+$/i)?.[0] || ".txt"; }
+
+  function appendDayChecklist(container, week, dayNum) {
+    const dayDone = isDone(week.week, `day${dayNum}`);
+    const check = document.createElement("label");
+    check.className = "assignment-complete";
+    check.style.marginTop = "1.5rem";
+    check.innerHTML = `<input type="checkbox" ${dayDone ? "checked" : ""}><span class="custom-check"></span><span><strong>Mark Day ${String(dayNum).padStart(2, "0")} complete</strong><small>Updates week & overall course progress automatically</small></span>`;
+    check.querySelector("input").addEventListener("change", e => setDone(week.week, `day${dayNum}`, e.target.checked));
+    container.appendChild(check);
+  }
 
   async function renderResource() {
     const week = currentWeek();
@@ -267,7 +212,7 @@ function updateProgressUI() {
       check.className = "assignment-complete";
       check.innerHTML = `<input type="checkbox" ${assignmentDone ? "checked" : ""}><span class="custom-check"></span><span><strong>Mark weekly assignment complete</strong><small>Saved automatically in this browser</small></span>`;
       check.querySelector("input").addEventListener("change", e => setDone(week.week, "assignment", e.target.checked));
-      body.append(check);
+      body.appendChild(check);
       return;
     }
 
@@ -283,8 +228,10 @@ function updateProgressUI() {
         if (window.hljs) body.querySelectorAll("pre code").forEach(block => hljs.highlightElement(block));
         addCopyButtons(body);
       }
+      appendDayChecklist(body, week, state.activeDay);
     } catch (error) {
       body.innerHTML = `<div class="empty-state"><div class="empty-icon">⌁</div><h3>Content not added yet</h3><p>This resource is mapped in <code>curriculum.json</code>, but the file isn't available yet.</p><div class="missing-path">${escapeHTML(resource.path)}</div><p class="text-xs text-zinc-500">Create this file at the path above. It will load automatically when you refresh this page.</p></div>`;
+      appendDayChecklist(body, week, state.activeDay);
     }
   }
 
@@ -295,6 +242,7 @@ function updateProgressUI() {
     card.querySelector("button").addEventListener("click", () => loadStandaloneMarkdown(path, title));
     return card;
   }
+
   async function loadStandaloneMarkdown(path, title) {
     const body = $("#resourceBody");
     $("#resourceTitle").textContent = title;
@@ -316,6 +264,7 @@ function updateProgressUI() {
     });
     addCopyButtons(container);
   }
+
   function addCopyButtons(container) {
     container.querySelectorAll("pre").forEach(pre => {
       if (pre.querySelector(".copy-code-btn")) return;
@@ -336,13 +285,16 @@ function updateProgressUI() {
       pre.appendChild(button);
     });
   }
+
   function languageFor(path) {
     const ext = extension(path);
     return ({".sh":"bash",".py":"python",".sql":"sql",".json":"json",".yml":"yaml",".yaml":"yaml",".tf":"hcl" })[ext] || "plaintext";
   }
+
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
   }
+
   let toastTimer;
   function showToast(message) {
     const toast = $("#toast");
@@ -385,7 +337,9 @@ function updateProgressUI() {
       const response = await fetch(CONFIG_URL, { cache: "no-store" });
       if (!response.ok) throw new Error("Could not load curriculum.json");
       state.curriculum = await response.json();
-      if (!Array.isArray(state.curriculum.weeks) || !Array.isArray(state.curriculum.modules)) throw new Error("Invalid curriculum structure");
+      if (!Array.isArray(state.curriculum.weeks) || !Array.isArray(state.curriculum.modules)) {
+        throw new Error("Invalid curriculum structure");
+      }
       $("#weekCount").textContent = `${state.curriculum.weeks.length} WEEKS`;
       const initial = state.curriculum.weeks.findIndex(w => weekDoneCount(w) < 8);
       state.weekIndex = Math.max(0, initial);
