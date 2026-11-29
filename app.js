@@ -1,4 +1,16 @@
-(() => {
+// Example snippet in your app.js milestone data structure:
+{
+  week: 4,
+  days: [
+    { day: 1, title: "Linux Filesystem & Command-Line Navigation", completed: true },
+    { day: 2, title: "TCP/IP, IPv4/IPv6 & Public/Private IPs", completed: true },
+    { day: 3, title: "Subnetting, Subnet Masks & CIDR Notation", completed: true },
+    { day: 4, title: "DNS, DHCP & Domain Name Resolution", completed: true },
+    { day: 5, title: "TCP, UDP, Ports, HTTP/HTTPS & SSH", completed: true },
+    { day: 6, title: "Routing, Switching, Firewalls & VPNs", completed: false },
+    { day: 7, title: "Weekly Revision & Assessment", completed: false }
+  ]
+}(() => {
   "use strict";
 
   const CONFIG_URL = "./curriculum.json";
