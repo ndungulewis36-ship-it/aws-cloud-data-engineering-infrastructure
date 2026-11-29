@@ -1,0 +1,27 @@
+==========================================
+Listening Sockets & Port Inspection — Sun Nov 29 19:19:03 EAT 2026
+==========================================
+
+[1] Active Listening Ports (ss -tuln):
+Netid State  Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess
+udp   UNCONN 0      0          127.0.0.54:53         0.0.0.0:*          
+udp   UNCONN 0      0       127.0.0.53%lo:53         0.0.0.0:*          
+udp   UNCONN 0      0      10.255.255.254:53         0.0.0.0:*          
+udp   UNCONN 0      0           127.0.0.1:323        0.0.0.0:*          
+udp   UNCONN 0      0               [::1]:323           [::]:*          
+tcp   LISTEN 0      1000   10.255.255.254:53         0.0.0.0:*          
+tcp   LISTEN 0      4096       127.0.0.54:53         0.0.0.0:*          
+tcp   LISTEN 0      511         127.0.0.1:33357      0.0.0.0:*          
+tcp   LISTEN 0      4096          0.0.0.0:22         0.0.0.0:*          
+tcp   LISTEN 0      4096    127.0.0.53%lo:53         0.0.0.0:*          
+tcp   LISTEN 0      4096             [::]:22            [::]:*          
+
+[2] Active Established Connections:
+Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+0      24         127.0.0.1:33357    127.0.0.1:57376       
+0      0          127.0.0.1:46718    127.0.0.1:33357       
+0      0          127.0.0.1:57376    127.0.0.1:33357       
+0      0          127.0.0.1:33357    127.0.0.1:46718       
+
+==========================================
+Report saved to: ./labs/outputs/week04_day05_portcheck_20261129_191903.log

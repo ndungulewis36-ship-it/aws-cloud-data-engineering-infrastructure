@@ -1,0 +1,25 @@
+==========================================
+DNS Resolution Report for: github.com — Sun Nov 29 19:12:03 EAT 2026
+==========================================
+
+[1] Resolving IP Address via nslookup:
+Server:		10.255.255.254
+Address:	10.255.255.254#53
+
+Name:	github.com
+Address: 140.82.113.3
+
+
+[2] Detailed DNS Records via dig:
+github.com.		0	IN	A	140.82.113.3
+
+[3] Tracing Network Route via traceroute:
+traceroute to github.com (140.82.113.3), 5 hops max, 60 byte packets
+ 1  DESKTOP-VUEEFMI.mshome.net (172.27.128.1)  25.375 ms  23.768 ms  0.424 ms
+ 2  192.168.0.1 (192.168.0.1)  14.227 ms  14.178 ms  17.805 ms
+ 3  * * *
+ 4  * * *
+ 5  * * *
+
+==========================================
+Report saved to: ./labs/outputs/week04_day04_dnscheck_20261129_191203.log

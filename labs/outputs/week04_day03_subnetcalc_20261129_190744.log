@@ -1,0 +1,15 @@
+==================================================
+CIDR Subnet Calculator — AWS VPC Planning Tool
+==================================================
+Target IP Input : 10.0.0.0
+CIDR Prefix     : /16
+
+Network Address : 10.0.0.0
+Broadcast Address: 10.0.255.255
+Subnet Mask     : 255.255.0.0
+Total IP Addresses: 65536
+Usable Host IPs : 65534
+First Usable IP : 10.0.0.1
+Last Usable IP  : 10.0.255.254
+==================================================
+Report saved to: ./labs/outputs/week04_day03_subnetcalc_20261129_190744.log
